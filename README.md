@@ -2,12 +2,12 @@
 
 A small web app that estimates a patient's risk of heart disease from 13 clinical values, then shows simple next steps based on the result. Built with Python, scikit-learn and Flask.
 
-<!-- Add a screenshot: save it as screenshot.png in this folder, then uncomment the next line -->
-<!-- ![App screenshot](screenshot.png) -->
+
+![alt text](Screenshot.png)
 
 ## About this project
 
-This started in 2024 as a class group project (team: add names here). The group compared several machine learning models for predicting heart disease and built a first version of the web app. I redesigned and extended the app in 2026.
+This started in 2024 as a class group project. The group compared several machine learning models for predicting heart disease and built a first version of the web app. I redesigned and extended the app in 2026.
 
 **My contributions**
 - **Bad dataset notebook** (`notebooks/Bad_Dataset.ipynb`): trained and compared five models (logistic regression, Naive Bayes, KNN, decision tree and random forest) on a second, harder dataset of 297 patients, to see how much data quality affects accuracy.
@@ -25,7 +25,7 @@ The same five algorithms scored far worse on the harder dataset, which shows tha
 ## Run it yourself
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/heart-disease-prediction.git
+git clone https://github.com/Dilna06/heart-disease-prediction.git
 cd heart-disease-prediction
 pip install -r requirements.txt
 python app.py
