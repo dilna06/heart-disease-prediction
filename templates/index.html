@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Heart Risk Estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5f6;--card:#fff;--ink:#0f2f3a;--muted:#55727b;--line:#d9e6e8;--teal:#0e7c86;--soft:#e2f2f3;
+--low:#1f9d6b;--mid:#e19a1c;--high:#e0485a;--font:"Figtree",system-ui,sans-serif;--serif:"Fraunces",Georgia,serif}
+*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(900px 400px at 85% -5%,#d3ecee,transparent),radial-gradient(700px 400px at -5% 10%,#fde7e7,transparent),var(--bg);color:var(--ink);font:400 1rem/1.6 var(--font);padding:0 20px 60px;min-height:100vh}
+.wrap{max-width:1020px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:10px;padding:22px 0;font-weight:800}
+.bar svg{width:30px;height:30px;fill:var(--high)}
+.bar span{margin-left:auto;font-weight:500;font-size:.85rem;color:var(--muted)}
+header{position:relative;padding:18px 0 8px}
+h1{font:700 clamp(2.2rem,5.5vw,3.4rem)/1.08 var(--serif);letter-spacing:-.02em;max-width:16ch}
+header p{color:var(--muted);max-width:50ch;margin-top:12px;font-size:1.08rem}
+.ecg{width:100%;max-width:620px;height:50px;margin-top:18px;display:block}
+.ecg path{fill:none;stroke:var(--high);stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:draw 2.4s .3s ease-out forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+.main{display:grid;grid-template-columns:1fr 350px;gap:28px;align-items:start;margin-top:26px}
+form,.result{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:0 10px 30px -18px #0f2f3a55}
+form{padding:30px}
+.grp{margin-bottom:26px}
+.grp h3{display:flex;align-items:center;gap:10px;font:800 1.05rem var(--font);margin-bottom:14px}
+.grp h3 i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--teal);font-style:normal;font-size:.9rem}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px 18px}
+label,.fld{display:block;font-weight:600;font-size:.9rem}
+.lab{display:block}
+small{display:block;font-weight:400;color:var(--muted);font-size:.8rem}
+input[type=number],select{width:100%;margin-top:6px;padding:11px 12px;border:1.5px solid var(--line);border-radius:10px;font:500 1rem var(--font);color:var(--ink);background:#f9fcfc;transition:border .2s,box-shadow .2s}
+input:focus,select:focus{outline:0;border-color:var(--teal);box-shadow:0 0 0 4px #0e7c8626}
+.seg{display:flex;margin-top:6px;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:#f9fcfc}
+.seg label{flex:1;margin:0;cursor:pointer}
+.seg input{position:absolute;opacity:0;width:0;height:0}
+.seg span{display:block;text-align:center;padding:10px 0;font-weight:600;transition:background .2s,color .2s}
+.seg input:checked+span{background:var(--teal);color:#fff}
+.seg input:focus-visible+span{box-shadow:inset 0 0 0 3px #0e7c8644}
+.go{width:100%;border:0;background:linear-gradient(135deg,#0e7c86,#0a5f68);color:#fff;border-radius:12px;padding:15px;font:800 1.05rem var(--font);cursor:pointer;box-shadow:0 10px 20px -10px #0e7c86;transition:transform .2s,box-shadow .2s}
+.go:hover{transform:translateY(-2px);box-shadow:0 14px 24px -10px #0e7c86}
+.go:focus-visible,.seetips:focus-visible{outline:3px solid #0e7c8666;outline-offset:3px}
+.result{position:sticky;top:20px;text-align:center;padding:26px;border-top:6px solid var(--c,var(--line));transition:border-color .4s}
+.result h2{font:800 .8rem var(--font);color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.ring{width:190px;height:190px;margin:10px auto 8px;display:block}
+.ring circle{fill:none;stroke-width:11;stroke-linecap:round}
+.ring .bg{stroke:var(--line)}
+.ring .fg{stroke:var(--line);stroke-dasharray:339.3;stroke-dashoffset:339.3;transform:rotate(-90deg);transform-origin:60px 60px;transition:stroke-dashoffset 1.2s cubic-bezier(.2,.8,.2,1),stroke .4s}
+.ring text{font:800 26px var(--font);fill:var(--ink)}
+.label{display:inline-block;font:800 1rem var(--font);padding:5px 16px;border-radius:99px;background:var(--soft);color:var(--c,var(--ink))}
+.scale{position:relative;height:8px;border-radius:9px;margin:18px 4px 4px;background:linear-gradient(90deg,var(--low) 50%,var(--mid) 50% 75%,var(--high) 75%)}
+.scale i{position:absolute;top:-5px;left:0;width:18px;height:18px;margin-left:-9px;border-radius:50%;background:#fff;border:3px solid var(--ink);transition:left 1.2s cubic-bezier(.2,.8,.2,1)}
+.msg{color:var(--muted);margin-top:14px;font-size:.95rem}
+.seetips{margin-top:16px;border:0;background:var(--ink);color:#fff;border-radius:99px;padding:11px 24px;font:700 .95rem var(--font);cursor:pointer;transition:background .2s,transform .2s}
+.seetips:hover{background:var(--teal);transform:translateY(-2px)}
+.seetips[hidden]{display:none}
+.note{font-size:.78rem;color:var(--muted);margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.tips{margin-top:38px;display:none}
+.tips.show{display:block}
+.tips h2{font:700 1.7rem var(--serif);margin-bottom:16px}
+.tipgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px}
+.tip{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 10px 30px -22px #0f2f3a88;opacity:0;transform:translateY(16px);animation:up .6s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i)*.1s)}
+.tip .ic{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;font-size:1.4rem;background:color-mix(in srgb,var(--c) 14%,#fff)}
+.tip b{display:block;font-weight:800;margin:12px 0 2px}
+.tip p{font-size:.92rem;color:var(--muted)}
+.urgent{margin-top:16px;padding:13px 18px;border-radius:12px;background:#fff5f6;border:1.5px solid var(--high);font-weight:600;font-size:.92rem}
+@keyframes up{to{opacity:1;transform:none}}
+@media (max-width:860px){.main{grid-template-columns:1fr}.result{position:static}.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}.tip{animation:none;opacity:1;transform:none}.ecg path{animation:none;stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="bar">
+  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  Heart Risk Estimator
+</div>
+
+<header>
+  <h1>Understand heart risk in a minute</h1>
+  <p>Enter the patient’s details below and press Estimate. You’ll get a quick risk level and simple next steps to talk through together.</p>
+  <svg class="ecg" viewBox="0 0 620 50" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M0 28H120L132 28L142 8L156 46L166 20L174 28H300L312 28L322 8L336 46L346 20L354 28H480L492 28L502 8L516 46L526 20L534 28H620"/></svg>
+</header>
+
+<div class="main">
+<form id="f">
+  <div class="grp"><h3><i>1</i>About the patient</h3><div class="grid">
+    <label>Age <small>years</small><input name="age" type="number" min="20" max="90" value="50" required></label>
+    <div class="fld"><span class="lab">Sex</span><div class="seg"><label><input type="radio" name="sex" value="1" checked><span>Male</span></label><label><input type="radio" name="sex" value="0"><span>Female</span></label></div></div>
+  </div></div>
+
+  <div class="grp"><h3><i>2</i>Vitals and blood tests</h3><div class="grid">
+    <label>Resting blood pressure <small>mm Hg</small><input name="trestbps" type="number" min="80" max="220" value="130" required></label>
+    <label>Cholesterol <small>mg/dl</small><input name="chol" type="number" min="100" max="600" value="240" required></label>
+    <div class="fld"><span class="lab">Fasting blood sugar over 120?</span><div class="seg"><label><input type="radio" name="fbs" value="0" checked><span>No</span></label><label><input type="radio" name="fbs" value="1"><span>Yes</span></label></div></div>
+    <label>Max heart rate reached <small>beats per minute</small><input name="thalach" type="number" min="60" max="220" value="150" required></label>
+  </div></div>
+
+  <div class="grp"><h3><i>3</i>Symptoms and tests</h3><div class="grid">
+    <label>Chest pain type<select name="cp"><option value="0">Typical angina</option><option value="1">Atypical angina</option><option value="2">Non-anginal pain</option><option value="3">No symptoms</option></select></label>
+    <div class="fld"><span class="lab">Chest pain during exercise?</span><div class="seg"><label><input type="radio" name="exang" value="0" checked><span>No</span></label><label><input type="radio" name="exang" value="1"><span>Yes</span></label></div></div>
+    <label>Resting ECG<select name="restecg"><option value="0">Normal</option><option value="1">ST-T abnormality</option><option value="2">Left ventricular hypertrophy</option></select></label>
+    <label>ST depression <small>ECG change from exercise</small><input name="oldpeak" type="number" step="0.1" min="0" max="7" value="1.0" required></label>
+    <label>ST slope<select name="slope"><option value="0">Upsloping</option><option value="1" selected>Flat</option><option value="2">Downsloping</option></select></label>
+    <label>Major vessels seen on scan<select name="ca"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+    <label>Thalassemia test<select name="thal"><option value="1">Fixed defect</option><option value="2" selected>Normal</option><option value="3">Reversible defect</option></select></label>
+  </div></div>
+  <button class="go" type="submit">Estimate risk</button>
+</form>
+
+<aside class="result" id="res" aria-live="polite">
+  <h2>Estimated risk</h2>
+  <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+    <circle class="bg" cx="60" cy="60" r="54"/><circle class="fg" id="fg" cx="60" cy="60" r="54"/>
+    <text id="num" x="60" y="68" text-anchor="middle">–</text>
+  </svg>
+  <p class="label" id="label">Waiting for input</p>
+  <div class="scale" aria-hidden="true"><i id="mark"></i></div>
+  <p class="msg" id="msg">Your estimate will appear here.</p>
+  <button type="button" class="seetips" id="seeTips" hidden>See recommendations ↓</button>
+  <p class="note">Educational project, not medical advice. If you have health concerns, please talk to a doctor.</p>
+</aside>
+</div>
+
+<section class="tips" id="tips" aria-live="polite">
+  <h2 id="tipsTitle"></h2>
+  <div class="tipgrid" id="tipGrid"></div>
+  <p class="urgent">Chest pain, trouble breathing or fainting? Call your local emergency number right away.</p>
+</section>
+</div>
+
+<script>
+const f = document.getElementById('f'), fg = document.getElementById('fg'), res = document.getElementById('res'),
+      num = document.getElementById('num'), label = document.getElementById('label'), msg = document.getElementById('msg'),
+      mark = document.getElementById('mark'), seeTips = document.getElementById('seeTips');
+
+f.addEventListener('submit', async e => {
+  e.preventDefault();
+  const r = await fetch('/api/predict', { method: 'POST', body: new FormData(f) });
+  const data = await r.json();
+  if (!r.ok) { label.textContent = 'Check your values'; msg.textContent = data.error; return; }
+  show(data.risk);
+});
+
+// Short tips per risk level: edit the words here
+const TIPS = {
+  low: ['Keep it up', 'var(--low)', [
+    ['🏃', 'Keep moving', 'Aim for 150 minutes of moderate activity a week.'],
+    ['🥗', 'Eat balanced', 'Fruit, veg and whole grains. Less processed food.'],
+    ['😴', 'Sleep 7 to 9 hours', 'Good sleep helps your heart recover.'],
+    ['🩺', 'Yearly check-ups', 'Keep an eye on blood pressure and cholesterol.']]],
+  mid: ['Small steps that help', 'var(--mid)', [
+    ['🚶', 'Build a habit', 'Start slow with walking, swimming or cycling.'],
+    ['🚭', 'Avoid smoking', 'Quitting is one of the biggest things you can do.'],
+    ['🥑', 'Watch cholesterol', 'Choose olive oil, nuts and avocado over fried food.'],
+    ['🩺', 'Book a check-up', 'Ask a doctor to review your numbers.']]],
+  high: ['What to do next', 'var(--high)', [
+    ['🩺', 'See a doctor soon', 'Share these results and get advice made for you.'],
+    ['🧂', 'Cut salt and processed meat', 'Choose whole foods and more plants.'],
+    ['🚶', 'Move 30 minutes', 'Brisk walking, 5 days a week, once your doctor says it is safe.'],
+    ['📈', 'Track your numbers', 'Note blood pressure, cholesterol and weight each month.']]]
+};
+
+function showTips(level) {
+  const [title, color, items] = TIPS[level];
+  document.getElementById('tipsTitle').textContent = title;
+  document.getElementById('tipGrid').innerHTML = items.map((t, i) =>
+    `<div class="tip" style="--c:${color};--i:${i}"><span class="ic">${t[0]}</span><b>${t[1]}</b><p>${t[2]}</p></div>`).join('');
+  document.getElementById('tips').classList.add('show');
+}
+
+seeTips.addEventListener('click', () => {
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  document.getElementById('tips').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+});
+
+function show(risk) {
+  showTips(risk >= 75 ? 'high' : risk >= 50 ? 'mid' : 'low');
+  seeTips.hidden = false;
+  const band = risk >= 75 ? ['Higher risk', 'var(--high)', 'This profile looks similar to patients with heart disease. A doctor can tell you what it really means.']
+             : risk >= 50 ? ['Moderate risk', 'var(--mid)', 'Some values point to risk. Worth discussing with a healthcare provider.']
+             : ['Lower risk', 'var(--low)', 'This profile looks similar to patients without heart disease. Keep up healthy habits.'];
+  res.style.setProperty('--c', band[1]);
+  fg.style.stroke = band[1];
+  fg.style.strokeDashoffset = 339.3 * (1 - risk / 100);
+  mark.style.left = risk + '%';
+  label.textContent = band[0]; msg.textContent = band[2];
+  const t0 = performance.now();
+  (function tick(t) {
+    const p = Math.min((t - t0) / 1200, 1);
+    num.textContent = (risk * (1 - Math.pow(1 - p, 3))).toFixed(0) + '%';
+    if (p < 1) requestAnimationFrame(tick);
+  })(t0);
+}
+</script>
+</body>
+</html>
