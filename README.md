@@ -1,6 +1,6 @@
 # Heart Risk Estimator
 
-A small web app that estimates a patient's risk of heart disease from 13 clinical values, then shows simple next steps based on the result. Built with Python, scikit-learn and Flask.
+A machine learning project that compares five models for predicting heart disease, picks the best one by accuracy, and serves it through a small web app. Enter 13 clinical values and it shows a risk level with simple next steps.
 
 
 ![alt text](Screenshot.png)
